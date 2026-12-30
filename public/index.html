@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文雅嗆聲翻譯機</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+<i class="cloud" style="top:120px;left:4%"></i><i class="cloud" style="top:420px;right:3%"></i>
+<header class="w"><h1>文雅嗆聲</h1><button @click="menu=!menu" :aria-expanded="menu">☰ 選單</button></header>
+<nav class="w" v-show="menu"><button v-for="(name,id) in pages" :aria-current="page===id?'page':false" @click="go(id)">{{name}}</button></nav>
+<main class="w">
+<section ref="card">
+<h2>{{pages[page]}}</h2>
+<template v-if="page!=='tips'">
+<div class="row"><button v-for="s in styles" :aria-pressed="style===s" @click="style=s">{{s}}</button></div>
+<div v-if="page==='duel'" id="chat"><div v-for="m in chat" :class="['msg',m.me?'me':'']">{{m.text}}</div></div>
+<textarea v-model="text[page]" maxlength="500" aria-label="輸入文字" placeholder="在這裡輸入"></textarea>
+<div class="row"><button class="cta" :disabled="busy" @click="send">送出</button><button v-if="page==='duel'" @click="chat=[]">消氣了，重來</button></div>
+<p role="status">{{note}}</p>
+<div v-if="page!=='duel'"><div class="out" v-for="l in results[page]"><p class="big">{{l}}</p><button @click="suggest(l)">改一改再投稿</button></div></div>
+</template>
+<template v-else>
+<div id="form"><input v-model="orig" maxlength="200" placeholder="原本的話"><input v-model="better" maxlength="200" placeholder="建議這麼說"></div>
+<div class="row"><button class="cta" @click="post">送出建議</button></div>
+<small>投稿會公開顯示，請勿填寫個資。</small><p role="status">{{note}}</p>
+<div class="out" v-for="t in tips" :key="t._id"><p class="big">{{t.better}}</p><small v-if="t.orig">原句：{{t.orig}}</small></div>
+</template>
+</section>
+</main>
+<div class="spacer"></div>
+</div>
+<div class="sea" aria-hidden="true"></div>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
